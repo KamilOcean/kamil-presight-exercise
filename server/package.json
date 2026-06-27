@@ -2,6 +2,16 @@
   "name": "presight-server",
   "version": "1.0.0",
   "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx src/db/migrate.ts",
+    "db:seed": "tsx src/db/seed.ts",
+    "db:init": "yarn db:migrate && yarn db:seed"
+  },
   "license": "MIT",
   "dependencies": {
     "@faker-js/faker": "^10.5.0",
