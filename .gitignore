@@ -29,3 +29,7 @@ yarn-error.log*
 
 .parcel-cache
 .idea/
+
+server/data/*.sqlite
+server/data/*.sqlite-wal
+server/data/*.sqlite-shm
