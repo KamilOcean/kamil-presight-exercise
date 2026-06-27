@@ -17,7 +17,7 @@ sqlite.pragma('foreign_keys = ON')
 sqlite.pragma('synchronous = NORMAL')
 sqlite.pragma('busy_timeout = 5000')
 
-export const db = drizzle(sqlite, { schema })
+export const db = drizzle(sqlite, { schema, casing: 'snake_case' })
 
 export function closeConnection (): void {
   if (sqlite.open) {
