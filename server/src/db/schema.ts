@@ -13,7 +13,7 @@ export const users = table(
   'users',
   {
     id: integer().primaryKey({ autoIncrement: true }),
-    avatar: text(),
+    avatar: text().notNull(),
     firstName: text('first_name').notNull(),
     lastName: text('last_name').notNull(),
     age: integer().notNull(),
