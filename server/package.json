@@ -4,10 +4,18 @@
   "main": "index.js",
   "license": "MIT",
   "dependencies": {
+    "@faker-js/faker": "^10.5.0",
+    "better-sqlite3": "^12.11.1",
+    "drizzle-orm": "^0.45.2",
     "express": "~5.1.0"
   },
   "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13",
     "@types/express": "~5.0.1",
-    "@types/node-fetch": "~2.6.12"
+    "@types/node": "^26.0.1",
+    "@types/node-fetch": "~2.6.12",
+    "drizzle-kit": "^0.31.10",
+    "tsx": "^4.22.4",
+    "typescript": "^6.0.3"
   }
 }
