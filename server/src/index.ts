@@ -1,9 +1,11 @@
 import express, { request } from 'express'
+import cors from 'cors'
 import { asc, desc, count, eq, inArray, like, or } from 'drizzle-orm'
 import { db } from './db/connection.js'
 import { users, hobbies, userHobbies } from './db/schema.js'
 
 const app = express()
+app.use(cors())
 const port = process.env.PORT || 3000
 
 const sortFields = {
@@ -54,7 +56,8 @@ app.get('/api/v1/users', async (req, res) => {
         avatar: users.avatar,
         firstName: users.firstName,
         lastName: users.lastName,
-        age: users.age
+        age: users.age,
+        nationality: users.nationality
       })
       .from(users)
       .where(whereClause)
