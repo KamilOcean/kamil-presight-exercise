@@ -64,6 +64,25 @@ function deriveFacets (users: User[]) {
   }
 }
 
+function mergeNationalityOptions (
+  available: Facet[],
+  selectedFacets: Facet[],
+  selectedValues: string[]
+): Facet[] {
+  const counts = new Map(
+    [...available, ...selectedFacets].map(facet => [facet.value, facet.count])
+  )
+  const selected = selectedValues.map(value => ({
+    value,
+    count: counts.get(value) ?? 0
+  }))
+  const candidates = available.filter(
+    facet => !selectedValues.includes(facet.value)
+  )
+
+  return [...selected, ...candidates].slice(0, Math.max(20, selected.length))
+}
+
 export function useDirectory (state: DirectoryState): DirectoryResult {
   const [users, setUsers] = useState<User[]>([])
   const [facets, setFacets] = useState<DirectoryResult['facets']>({
@@ -106,6 +125,9 @@ export function useDirectory (state: DirectoryState): DirectoryResult {
           nationalities:
             response.facets?.nationalities ?? response.nationalities ?? []
         }
+        const availableNationalities =
+          response.availableFacets?.nationalities ??
+          responseFacets.nationalities
         const fallbackFacets = deriveFacets(response.data)
 
         setUsers(response.data)
@@ -117,8 +139,13 @@ export function useDirectory (state: DirectoryState): DirectoryResult {
               ? responseFacets.hobbies
               : fallbackFacets.hobbies,
           nationalities:
-            responseFacets.nationalities.length > 0
-              ? responseFacets.nationalities
+            availableNationalities.length > 0 ||
+            state.nationalities.length > 0
+              ? mergeNationalityOptions(
+                  availableNationalities,
+                  responseFacets.nationalities,
+                  state.nationalities
+                )
               : fallbackFacets.nationalities
         })
       })

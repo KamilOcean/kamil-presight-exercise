@@ -44,6 +44,7 @@ export default function FilterPanel ({
 
       <FilterSection
         title='Nationalities'
+        description='Match any selected nationality'
         items={nationalities}
         selected={selectedNationalities}
         onToggle={onToggleNationality}
@@ -54,6 +55,7 @@ export default function FilterPanel ({
 
       <FilterSection
         title='Hobbies'
+        description='Match all selected hobbies'
         items={hobbies}
         selected={selectedHobbies}
         onToggle={onToggleHobby}

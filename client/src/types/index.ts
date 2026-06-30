@@ -29,6 +29,9 @@ export type UsersResponse = {
     hobbies?: Facet[]
     nationalities?: Facet[]
   }
+  availableFacets?: {
+    nationalities?: Facet[]
+  }
   hobbies?: Facet[]
   nationalities?: Facet[]
 }

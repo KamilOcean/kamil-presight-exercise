@@ -1,6 +1,17 @@
-import express, { request } from 'express'
+import express from 'express'
 import cors from 'cors'
-import { asc, desc, count, eq, inArray, like, or } from 'drizzle-orm'
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  exists,
+  inArray,
+  like,
+  or,
+  type SQL
+} from 'drizzle-orm'
 import { db } from './db/connection.js'
 import { users, hobbies, userHobbies } from './db/schema.js'
 
@@ -13,6 +24,23 @@ const sortFields = {
   last_name: users.lastName,
   age: users.age,
   nationality: users.nationality
+}
+
+function getSelectedValues (value: unknown): string[] {
+  const values = Array.isArray(value) ? value : [value]
+
+  return [
+    ...new Set(
+      values.flatMap(item =>
+        typeof item === 'string'
+          ? item
+              .split(',')
+              .map(part => part.trim())
+              .filter(Boolean)
+          : []
+      )
+    )
+  ]
 }
 
 app.get('/api/v1/users', async (req, res) => {
@@ -37,9 +65,46 @@ app.get('/api/v1/users', async (req, res) => {
 
     const sortColumn = sortFields[sortField]
 
-    const whereClause = q
-      ? or(like(users.firstName, `%${q}%`), like(users.lastName, `%${q}%`))
-      : undefined
+    const selectedHobbies = getSelectedValues(req.query.hobby)
+    const selectedNationalities = getSelectedValues(req.query.nationality)
+    const commonFilters: SQL[] = []
+
+    if (q) {
+      const textFilter = or(
+        like(users.firstName, `%${q}%`),
+        like(users.lastName, `%${q}%`)
+      )
+
+      if (textFilter) commonFilters.push(textFilter)
+    }
+
+    for (const hobby of selectedHobbies) {
+      commonFilters.push(
+        exists(
+          db
+            .select({ userId: userHobbies.userId })
+            .from(userHobbies)
+            .innerJoin(hobbies, eq(hobbies.id, userHobbies.hobbyId))
+            .where(
+              and(
+                eq(userHobbies.userId, users.id),
+                eq(hobbies.name, hobby)
+              )
+            )
+        )
+      )
+    }
+
+    const resultFilters = [...commonFilters]
+
+    if (selectedNationalities.length > 0) {
+      resultFilters.push(inArray(users.nationality, selectedNationalities))
+    }
+
+    const whereClause =
+      resultFilters.length > 0 ? and(...resultFilters) : undefined
+    const nationalityAvailabilityWhereClause =
+      commonFilters.length > 0 ? and(...commonFilters) : undefined
 
     const totalRow =
       db
@@ -101,6 +166,55 @@ app.get('/api/v1/users', async (req, res) => {
 
     const total = totalRow?.total ?? 0
 
+    const hobbyCount = count()
+    const hobbyFacets = db
+      .select({
+        value: hobbies.name,
+        count: hobbyCount
+      })
+      .from(users)
+      .innerJoin(userHobbies, eq(userHobbies.userId, users.id))
+      .innerJoin(hobbies, eq(hobbies.id, userHobbies.hobbyId))
+      .where(whereClause)
+      .groupBy(hobbies.name)
+      .orderBy(desc(hobbyCount), asc(hobbies.name))
+      .limit(20)
+      .all()
+
+    const nationalityCount = count()
+    const nationalityFacets = db
+      .select({
+        value: users.nationality,
+        count: nationalityCount
+      })
+      .from(users)
+      .where(whereClause)
+      .groupBy(users.nationality)
+      .orderBy(desc(nationalityCount), asc(users.nationality))
+      .limit(20)
+      .all()
+
+    // Nationality uses OR semantics, so its available options exclude only the
+    // nationality predicate. Text and hobby filters still narrow this list.
+    const availableNationalityCount = count()
+    const availableNationalityFacets =
+      selectedNationalities.length === 0
+        ? nationalityFacets
+        : db
+            .select({
+              value: users.nationality,
+              count: availableNationalityCount
+            })
+            .from(users)
+            .where(nationalityAvailabilityWhereClause)
+            .groupBy(users.nationality)
+            .orderBy(
+              desc(availableNationalityCount),
+              asc(users.nationality)
+            )
+            .limit(20)
+            .all()
+
     res.json({
       data,
       meta: {
@@ -109,6 +223,13 @@ app.get('/api/v1/users', async (req, res) => {
         total,
         totalPages: Math.ceil(total / limit),
         hasNextPage: offset + data.length < total
+      },
+      facets: {
+        hobbies: hobbyFacets,
+        nationalities: nationalityFacets
+      },
+      availableFacets: {
+        nationalities: availableNationalityFacets
       }
     })
   } catch (error) {

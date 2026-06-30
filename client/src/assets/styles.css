@@ -277,6 +277,10 @@ input {
   padding-top: 13px;
 }
 
+.filter-section__hint {
+  margin: 0;
+}
+
 .filter-options {
   display: grid;
   gap: 4px;

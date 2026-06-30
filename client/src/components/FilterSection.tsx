@@ -5,6 +5,7 @@ import type { Facet } from "@/types";
 
 type FilterSectionProps = {
   title: string;
+  description: string;
   items: Facet[];
   selected: string[];
   onToggle: (value: string) => void;
@@ -13,6 +14,7 @@ type FilterSectionProps = {
 
 export default function FilterSection({
   title,
+  description,
   items,
   selected,
   onToggle,
@@ -42,6 +44,14 @@ export default function FilterSection({
 
       {expanded && (
         <div className="filter-section__content">
+          <Text
+            as="p"
+            size="1"
+            color="gray"
+            className="filter-section__hint"
+          >
+            {description}
+          </Text>
           <div className="filter-options">
             {items.map((item, index) => {
               const checkboxId = `${checkboxIdPrefix}-${index}`;
