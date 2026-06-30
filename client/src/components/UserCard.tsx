@@ -1,9 +1,9 @@
-import { Avatar, Badge, Card, Flex, Text } from '@radix-ui/themes'
+import { Avatar, Badge, Card, Flex, Text, Tooltip } from '@radix-ui/themes'
 import type { User } from '@/types'
 
 export default function UserCard ({ user }: { user: User }) {
   const visibleHobbies = user.hobbies.slice(0, 2)
-  const remainingHobbies = Math.max(0, user.hobbies.length - 2)
+  const hiddenHobbies = user.hobbies.slice(2)
 
   return (
     <Card className='user-card'>
@@ -37,10 +37,22 @@ export default function UserCard ({ user }: { user: User }) {
                 {hobby}
               </Badge>
             ))}
-            {remainingHobbies > 0 && (
-              <Badge color='gray' variant='soft' radius='full'>
-                +{remainingHobbies}
-              </Badge>
+            {hiddenHobbies.length > 0 && (
+              <Tooltip
+                content={hiddenHobbies.join(', ')}
+                delayDuration={200}
+              >
+                <Badge
+                  color='gray'
+                  variant='soft'
+                  radius='full'
+                  tabIndex={0}
+                  className='user-card__more-hobbies'
+                  aria-label={`${hiddenHobbies.length} more hobbies: ${hiddenHobbies.join(', ')}`}
+                >
+                  +{hiddenHobbies.length}
+                </Badge>
+              </Tooltip>
             )}
             {user.hobbies.length === 0 && (
               <Text size='1' color='gray'>

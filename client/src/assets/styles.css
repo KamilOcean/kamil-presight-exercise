@@ -417,6 +417,15 @@ input {
   overflow: hidden;
 }
 
+.user-card__more-hobbies {
+  cursor: help;
+}
+
+.user-card__more-hobbies:focus-visible {
+  outline: 2px solid #1c6f67;
+  outline-offset: 2px;
+}
+
 .loading-grid {
   display: grid;
   gap: 14px;

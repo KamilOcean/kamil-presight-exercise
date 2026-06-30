@@ -69,18 +69,28 @@ function mergeNationalityOptions (
   selectedFacets: Facet[],
   selectedValues: string[]
 ): Facet[] {
-  const counts = new Map(
-    [...available, ...selectedFacets].map(facet => [facet.value, facet.count])
+  const currentCounts = new Map(
+    selectedFacets.map(facet => [facet.value, facet.count])
   )
   const selected = selectedValues.map(value => ({
     value,
-    count: counts.get(value) ?? 0
+    count: currentCounts.get(value) ?? 0
   }))
   const candidates = available.filter(
     facet => !selectedValues.includes(facet.value)
   )
+  const visibleCandidates = candidates.map(facet => ({
+    ...facet,
+    count:
+      selectedValues.length > 0
+        ? currentCounts.get(facet.value) ?? 0
+        : facet.count
+  }))
 
-  return [...selected, ...candidates].slice(0, Math.max(20, selected.length))
+  return [...selected, ...visibleCandidates].slice(
+    0,
+    Math.max(20, selected.length)
+  )
 }
 
 export function useDirectory (state: DirectoryState): DirectoryResult {
