@@ -26,6 +26,10 @@ const sortFields = {
   nationality: users.nationality
 }
 
+app.get('/api/health', (_req, res) => {
+  res.json({ status: 'ok' })
+})
+
 function getSelectedValues (value: unknown): string[] {
   const values = Array.isArray(value) ? value : [value]
 

@@ -2,6 +2,83 @@
 
 Build a small full-stack user directory application. The goal is to evaluate how you design a searchable, filterable, paginated UI backed by persisted data and clear API boundaries.
 
+## Run with Docker Compose
+
+Docker Desktop is the only prerequisite on macOS or Windows. From the project
+directory, run:
+
+```bash
+docker compose up --build
+```
+
+The first start applies the SQLite migrations and generates the complete seed
+dataset (20,000 users) before the API becomes healthy. Once both containers are
+running, open:
+
+<http://localhost:8080>
+
+Later starts reuse the database in the `directory-data` Docker volume and skip
+the seed automatically. Stop the application with:
+
+```bash
+docker compose down
+```
+
+To delete the database and generate a fresh copy of the seed data on the next
+start:
+
+```bash
+docker compose down --volumes
+docker compose up --build
+```
+
+If port 8080 is already occupied, select another host port:
+
+```bash
+APP_PORT=8081 docker compose up --build
+```
+
+PowerShell:
+
+```powershell
+$env:APP_PORT=8081
+docker compose up --build
+```
+
+Then open `http://localhost:8081`. The frontend is the only service published
+to the host; it proxies `/api` requests to the backend inside the Compose
+network.
+
+## Run without Docker
+
+Node.js 24+ and Yarn 1 are required.
+
+```bash
+corepack enable
+yarn install --frozen-lockfile
+yarn workspace presight-server db:init
+```
+
+Start the backend and frontend in separate terminals:
+
+```bash
+yarn workspace presight-server dev
+```
+
+```bash
+yarn workspace presight-client dev
+```
+
+Open <http://localhost:5173>. Vite proxies API requests to the backend on port
+3000.
+
+## Container layout
+
+- `frontend`: builds the React client and serves it with Nginx on the configured
+  host port.
+- `backend`: runs migrations, seeds an empty database, and starts the Node API.
+- `directory-data`: persists SQLite database files across container restarts.
+
 The application should include:
 
 - A React client.
