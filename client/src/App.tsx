@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import debounce from "lodash/debounce";
 import {
   Badge,
   Button,
@@ -53,24 +54,31 @@ export default function App() {
 
   useEffect(() => setSearchInput(urlState.query), [urlState.query]);
 
+  const updateSearchQuery = useMemo(
+    () =>
+      debounce((value: string) => {
+        const normalized = value.trim();
+
+        setSearchParams(
+          (current) => {
+            if (normalized === (current.get("q") ?? "")) return current;
+
+            const next = new URLSearchParams(current);
+            if (normalized) next.set("q", normalized);
+            else next.delete("q");
+            return next;
+          },
+          { replace: true },
+        );
+      }, 350),
+    [setSearchParams],
+  );
+
   useEffect(() => {
-    const timeout = window.setTimeout(() => {
-      const normalized = searchInput.trim();
-      if (normalized === urlState.query) return;
+    updateSearchQuery(searchInput);
 
-      setSearchParams(
-        (current) => {
-          const next = new URLSearchParams(current);
-          if (normalized) next.set("q", normalized);
-          else next.delete("q");
-          return next;
-        },
-        { replace: true },
-      );
-    }, 350);
-
-    return () => window.clearTimeout(timeout);
-  }, [searchInput, setSearchParams, urlState.query]);
+    return () => updateSearchQuery.cancel();
+  }, [searchInput, updateSearchQuery]);
 
   const directory = useDirectory(urlState);
   const selectedFilterCount =
